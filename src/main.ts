@@ -13,10 +13,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnMenu = document.getElementById('btn-menu');
   const btnShop = document.getElementById('btn-shop');
   const btnCloseShop = document.getElementById('btn-close-shop');
+  const btnHelp = document.getElementById('btn-help');
+  const btnCloseHelp = document.getElementById('btn-close-help');
 
   const mainMenu = document.getElementById('main-menu');
   const gameOverScreen = document.getElementById('game-over-screen');
   const shopScreen = document.getElementById('shop-screen');
+  const helpScreen = document.getElementById('help-screen');
   const hud = document.getElementById('hud');
   const shopPointsSpan = document.getElementById('shop-points');
   const highscoreList = document.getElementById('highscore-list');
@@ -28,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnMenuPause = document.getElementById('btn-menu-pause');
 
   const showScreen = (screen: HTMLElement | null) => {
-    [mainMenu, gameOverScreen, shopScreen, hud, pauseScreen].forEach(s => s?.classList.add('hidden'));
+    [mainMenu, gameOverScreen, shopScreen, helpScreen, hud, pauseScreen].forEach(s => s?.classList.add('hidden'));
     screen?.classList.remove('hidden');
   };
 
@@ -55,6 +58,14 @@ document.addEventListener('DOMContentLoaded', () => {
   btnCloseShop?.addEventListener('click', () => {
     updateMenuData();
     showScreen(mainMenu);
+  });
+
+  btnHelp?.addEventListener('click', () => {
+    helpScreen?.classList.remove('hidden');
+  });
+
+  btnCloseHelp?.addEventListener('click', () => {
+    helpScreen?.classList.add('hidden');
   });
 
   // Pause Logic

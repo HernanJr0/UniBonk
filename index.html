@@ -6,6 +6,7 @@
   <link rel="icon" type="image/svg+xml" href="/vite.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UniBonk</title>
+  <link rel="stylesheet" href="/src/mobile.css" />
 </head>
 
 <body>
@@ -17,12 +18,29 @@
 
       <!-- Main Menu -->
       <div id="main-menu" class="screen">
-        <h1 class="logo">Uni<span class="accent">Bonk</span></h1>
-        <button id="btn-start" class="btn primary">Start Game</button>
-        <button id="btn-shop" class="btn">Points Shop</button>
-        <div class="highscores">
-          <h2>Highscores</h2>
-          <ul id="highscore-list"></ul>
+        <div class="menu-content-wrapper">
+          <div class="menu-left">
+            <h1 class="logo">Uni<span class="accent">Bonk</span></h1>
+            <p class="subtitle">An endless roguelike shooter</p>
+
+            <div class="menu-buttons">
+              <button id="btn-start" class="btn primary">Start Game</button>
+              <button id="btn-shop" class="btn">Points Shop</button>
+              <button id="btn-help" class="btn">How to Play</button>
+
+              <div class="coming-soon-group">
+                <button class="btn dummy" disabled>Online Leaderboards <span class="badge">Soon</span></button>
+                <button class="btn dummy" disabled>Multiplayer <span class="badge">Soon</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-right">
+            <div class="highscores">
+              <h2>Highscores</h2>
+              <ul id="highscore-list"></ul>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -40,6 +58,18 @@
           <div class="xp-container">
             <div id="xp-bar" class="xp-bar"></div>
             <span id="level-text" class="level-text">Lvl 1</span>
+          </div>
+        </div>
+
+        <!-- Virtual Joysticks for Mobile -->
+        <div class="joystick-zone left-zone" id="joystick-left-zone">
+          <div class="joystick-base" id="joystick-left-base">
+            <div class="joystick-stick" id="joystick-left-stick"></div>
+          </div>
+        </div>
+        <div class="joystick-zone right-zone" id="joystick-right-zone">
+          <div class="joystick-base" id="joystick-right-base">
+            <div class="joystick-stick" id="joystick-right-stick"></div>
           </div>
         </div>
       </div>
@@ -88,6 +118,32 @@
         <button id="btn-close-shop" class="btn">Back to Menu</button>
       </div>
 
+      <!-- Help Screen -->
+      <div id="help-screen" class="screen hidden overlay-dim">
+        <h2>How to Play</h2>
+        <div class="help-content">
+          <div class="help-section">
+            <h3>Controls</h3>
+            <ul>
+              <li><strong>PC:</strong> Use <code>W A S D</code> or <code>Arrows</code> to move. Mouse cursor to aim. The
+                player shoots automatically!</li>
+              <li><strong>Mobile:</strong> Use the left virtual joystick to move, and the right virtual joystick to aim.
+              </li>
+              <li><strong>Pause:</strong> Press <code>ESC</code> to pause.</li>
+            </ul>
+          </div>
+          <div class="help-section">
+            <h3>Gameplay</h3>
+            <ul>
+              <li>Survive as long as possible. Enemies get stronger and faster over time!</li>
+              <li>Collect yellow gems dropped by enemies to level up.</li>
+              <li>Choose powerful upgrades when you level up to create crazy builds.</li>
+              <li>Earn points by defeating enemies and level up to buy permanent base stat upgrades in the shop.</li>
+            </ul>
+          </div>
+        </div>
+        <button id="btn-close-help" class="btn primary">Got it!</button>
+      </div>
     </div>
   </div>
   <script type="module" src="/src/main.ts"></script>

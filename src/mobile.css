@@ -1,0 +1,173 @@
+/* Menu Layout Enhancement */
+.menu-content-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3rem;
+    width: 100%;
+    max-width: 1000px;
+    padding: 2rem;
+}
+
+@media (min-width: 768px) {
+    .menu-content-wrapper {
+        flex-direction: row;
+        justify-content: space-around;
+    }
+}
+
+.menu-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .menu-left {
+        align-items: flex-start;
+        text-align: left;
+    }
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    color: #aaa;
+    margin-top: -1.5rem;
+    margin-bottom: 2rem;
+    font-style: italic;
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.coming-soon-group {
+    margin-top: 1rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.btn.dummy {
+    opacity: 0.6;
+    cursor: not-allowed;
+    position: relative;
+}
+
+.btn.dummy:hover {
+    transform: none;
+    box-shadow: none;
+    background: var(--panel-bg);
+}
+
+.badge {
+    background: var(--danger-color);
+    color: white;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 12px;
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    box-shadow: 0 0 10px rgba(255, 51, 102, 0.5);
+}
+
+/* Help Screen */
+.help-content {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    padding: 2rem;
+    border-radius: 12px;
+    max-width: 600px;
+    width: 90%;
+    margin-bottom: 2rem;
+}
+
+.help-section {
+    margin-bottom: 1.5rem;
+}
+
+.help-section h3 {
+    color: var(--accent-color);
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.5rem;
+}
+
+.help-section ul {
+    list-style: none;
+}
+
+.help-section li {
+    margin-bottom: 0.8rem;
+    line-height: 1.4;
+}
+
+.help-section code {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    color: #fff;
+    font-family: monospace;
+}
+
+/* Virtual Joysticks (Mobile Only) */
+.joystick-zone {
+    position: absolute;
+    bottom: 0;
+    width: 50vw;
+    height: 50vh;
+    z-index: 20;
+    pointer-events: auto;
+    /* Catch touches */
+    display: none;
+    /* Hidden on non-touch devices by default or logic */
+}
+
+/* We will reveal via JS if touch is detected, or using media queries */
+@media (pointer: coarse) {
+    .joystick-zone {
+        display: block;
+    }
+}
+
+.left-zone {
+    left: 0;
+}
+
+.right-zone {
+    right: 0;
+}
+
+.joystick-base {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+    /* Shown dynamically on touch start */
+    pointer-events: none;
+}
+
+.joystick-stick {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50px;
+    height: 50px;
+    background: rgba(0, 255, 204, 0.5);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}

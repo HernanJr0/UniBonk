@@ -36,11 +36,18 @@ export class Player extends Entity {
         if (this.input.isKeyDown('KeyA') || this.input.isKeyDown('ArrowLeft')) dx -= 1;
         if (this.input.isKeyDown('KeyD') || this.input.isKeyDown('ArrowRight')) dx += 1;
 
+        // Add joystick input
+        dx += this.input.leftJoystick.x;
+        dy += this.input.leftJoystick.y;
+
         // Normalize diagonal movement
         if (dx !== 0 && dy !== 0) {
             const length = Math.sqrt(dx * dx + dy * dy);
-            dx /= length;
-            dy /= length;
+            // Prevent hyper speed when combining keys + joystick
+            if (length > 1) {
+                dx /= length;
+                dy /= length;
+            }
         }
 
         this.x += dx * this.speed * deltaTime;
@@ -55,26 +62,38 @@ export class Player extends Entity {
 
         this.lastShotTime = timeInSeconds;
 
-        const mousePos = this.input.getMousePosition();
+        let dirX = 0;
+        let dirY = 0;
 
-        // We assume the player is always screen-centered (or adjust based on camera if we implement it)
-        // If player is world-relative, and mouse is screen-relative, we need to adjust
-        // For now, let's assume world coordinates = screen coordinates since the canvas is the window
-        // We will handle camera later if needed. Let's just shoot towards mouse from player center.
-        // wait, if world is larger than screen, camera is needed. Let's start with no camera, simple bounds.
+        if (this.input.isUsingTouch()) {
+            const rx = this.input.rightJoystick.x;
+            const ry = this.input.rightJoystick.y;
+            // Only shoot if stick is pushed somewhat
+            if (Math.abs(rx) > 0.1 || Math.abs(ry) > 0.1) {
+                const dist = Math.sqrt(rx * rx + ry * ry);
+                dirX = rx / dist;
+                dirY = ry / dist;
+            } else {
+                return; // don't shoot if stick is idle
+            }
+        } else {
+            const mousePos = this.input.getMousePosition();
+            const targetX = mousePos.x + cameraX;
+            const targetY = mousePos.y + cameraY;
 
-        const targetX = mousePos.x + cameraX;
-        const targetY = mousePos.y + cameraY;
+            const dx = targetX - this.x;
+            const dy = targetY - this.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
 
-        // Direction vector
-        const dx = targetX - this.x;
-        const dy = targetY - this.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
+            if (distance > 0) {
+                dirX = dx / distance;
+                dirY = dy / distance;
+            }
+        }
 
-        const dirX = dx / distance;
-        const dirY = dy / distance;
-
-        this.spawnProjectiles(dirX, dirY, projectiles);
+        if (dirX !== 0 || dirY !== 0) {
+            this.spawnProjectiles(dirX, dirY, projectiles);
+        }
     }
 
     private spawnProjectiles(dirX: number, dirY: number, projectiles: Projectile[]) {
