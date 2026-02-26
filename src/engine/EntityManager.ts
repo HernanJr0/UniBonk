@@ -16,9 +16,9 @@ export class EntityManager {
         this.player = player;
     }
 
-    public update(deltaTime: number, cameraX: number, cameraY: number) {
+    public update(deltaTime: number, cameraX: number, cameraY: number, worldWidth: number, worldHeight: number) {
         // Player
-        this.player.update(deltaTime);
+        this.player.update(deltaTime, worldWidth, worldHeight);
         // Let player shoot (we pass cameraX, cameraY as 0 for now since we don't have a camera class)
         // The player's tryShoot handles input checking.
         this.player.tryShoot(performance.now(), this.projectiles, cameraX, cameraY);

@@ -26,7 +26,7 @@ export class Player extends Entity {
         this.input = input;
     }
 
-    public update(deltaTime: number): void {
+    public update(deltaTime: number, worldWidth: number, worldHeight: number): void {
         // Movement
         let dx = 0;
         let dy = 0;
@@ -52,6 +52,12 @@ export class Player extends Entity {
 
         this.x += dx * this.speed * deltaTime;
         this.y += dy * this.speed * deltaTime;
+
+        // Clamp to world bounds
+        if (this.x < this.width / 2) this.x = this.width / 2;
+        if (this.y < this.height / 2) this.y = this.height / 2;
+        if (this.x > worldWidth - this.width / 2) this.x = worldWidth - this.width / 2;
+        if (this.y > worldHeight - this.height / 2) this.y = worldHeight - this.height / 2;
     }
 
     public tryShoot(time: number, projectiles: Projectile[], cameraX: number, cameraY: number) {

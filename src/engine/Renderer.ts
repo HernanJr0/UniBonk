@@ -39,9 +39,9 @@ export class Renderer {
         this.ctx.clearRect(0, 0, this.width, this.height);
     }
 
-    // Camera offset support
-    public setTransform(x: number, y: number) {
-        this.ctx.setTransform(1, 0, 0, 1, -x, -y);
+    // Camera offset and zoom support
+    public setTransform(x: number, y: number, scale: number = 1) {
+        this.ctx.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
     }
 
     public resetTransform() {

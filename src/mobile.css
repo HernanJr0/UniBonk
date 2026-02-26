@@ -6,7 +6,9 @@
     gap: 3rem;
     width: 100%;
     max-width: 1000px;
-    padding: 2rem;
+    padding: 1rem;
+    overflow-y: auto;
+    max-height: 90vh;
 }
 
 @media (min-width: 768px) {
@@ -84,10 +86,12 @@
 .help-content {
     background: var(--panel-bg);
     border: 1px solid var(--border-color);
-    padding: 2rem;
+    padding: 1.5rem;
     border-radius: 12px;
     max-width: 600px;
     width: 90%;
+    max-height: 70vh;
+    overflow-y: auto;
     margin-bottom: 2rem;
 }
 
@@ -125,7 +129,7 @@
     bottom: 0;
     width: 50vw;
     height: 50vh;
-    z-index: 20;
+    z-index: 5;
     pointer-events: auto;
     /* Catch touches */
     display: none;
@@ -170,4 +174,36 @@
     border-radius: 50%;
     transform: translate(-50%, -50%);
     pointer-events: none;
+}
+
+/* Mobile HUD scaling */
+@media (max-width: 600px) {
+    #hud-timer-container {
+        font-size: 1.1rem;
+        top: 155px;
+        /* minimap scales down slightly on mobile? 
+           wait, mapSize is fixed at 150 in Game.ts regardless of window?
+           Yes. Let's keep it close. */
+        right: 15px;
+    }
+
+    #hud .top-bar {
+        font-size: 1.1rem;
+        top: 0.5rem;
+        left: 0.5rem;
+    }
+
+    .health-container {
+        width: 80%;
+    }
+
+    .xp-container {
+        width: 70%;
+    }
+
+    .shop-items {
+        grid-template-columns: 1fr;
+        max-height: 50vh;
+        overflow-y: auto;
+    }
 }

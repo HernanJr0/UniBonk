@@ -12,6 +12,10 @@ export class Game {
     private isPaused: boolean = false;
     private lastTime: number = 0;
     private camera: Camera;
+    private zoom: number = 1;
+
+    // World decorations
+    private decorations: { x: number, y: number, size: number, color: string, type: string }[] = [];
 
     // World dimensions
     private worldWidth: number = 3000;
@@ -86,6 +90,8 @@ export class Game {
         this.enemySpawnTimer = 0;
         this.enemySpawnRate = 2.0;
 
+        this.generateDecorations();
+
         const baseHp = parseInt(localStorage.getItem('unibonk_baseHp') || '100');
         const baseSpeed = parseInt(localStorage.getItem('unibonk_baseSpeed') || '200');
         const baseDamage = parseInt(localStorage.getItem('unibonk_baseDamage') || '20');
@@ -136,10 +142,13 @@ export class Game {
             this.enemySpawnRate = Math.max(0.2, this.enemySpawnRate * 0.99); // gets slightly faster
         }
 
-        this.entityManager.update(deltaTime, this.camera.x, this.camera.y);
+        this.entityManager.update(deltaTime, this.camera.x, this.camera.y, this.worldWidth, this.worldHeight);
+
+        // Update zoom based on device
+        this.zoom = this.input.isUsingTouch() ? 0.75 : 1.0;
 
         // Update camera position
-        this.camera.update(this.entityManager.player.x, this.entityManager.player.y, this.worldWidth, this.worldHeight);
+        this.camera.update(this.entityManager.player.x, this.entityManager.player.y, this.worldWidth, this.worldHeight, this.zoom);
 
         this.updateHUD();
 
@@ -151,8 +160,8 @@ export class Game {
     private render() {
         this.renderer.clear();
 
-        // Apply camera offset
-        this.renderer.setTransform(this.camera.x, this.camera.y);
+        // Apply camera offset and zoom
+        this.renderer.setTransform(this.camera.x, this.camera.y, this.zoom);
 
         // Render game world (Background Texture)
         const ctx = this.renderer.getCtx();
@@ -160,6 +169,15 @@ export class Game {
         // Let's create a textured floor feel with grid and some tiles
         ctx.fillStyle = '#0f0f13';
         ctx.fillRect(0, 0, this.worldWidth, this.worldHeight);
+
+        // Draw Decorations
+        this.decorations.forEach(d => {
+            if (d.type === 'rock') {
+                this.renderer.drawRect(d.x, d.y, d.size, d.size, d.color);
+            } else {
+                this.renderer.drawCircle(d.x, d.y, d.size / 2, d.color);
+            }
+        });
 
         ctx.strokeStyle = '#1a1a24';
         ctx.lineWidth = 2;
@@ -332,5 +350,19 @@ export class Game {
 
         // Dispatch event to update menu UI
         window.dispatchEvent(new Event('gameStateChanged'));
+    }
+
+    private generateDecorations() {
+        this.decorations = [];
+        const count = 100;
+        for (let i = 0; i < count; i++) {
+            const x = Math.random() * this.worldWidth;
+            const y = Math.random() * this.worldHeight;
+            const size = 5 + Math.random() * 15;
+            const type = Math.random() > 0.5 ? 'rock' : 'debris';
+            const grey = 30 + Math.floor(Math.random() * 30);
+            const color = `rgb(${grey},${grey},${grey})`;
+            this.decorations.push({ x, y, size, color, type });
+        }
     }
 }
