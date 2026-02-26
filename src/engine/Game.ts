@@ -145,7 +145,7 @@ export class Game {
         this.entityManager.update(deltaTime, this.camera.x, this.camera.y, this.worldWidth, this.worldHeight);
 
         // Update zoom based on device
-        this.zoom = this.input.isUsingTouch() ? 0.75 : 1.0;
+        this.zoom = this.input.isUsingTouch() ? 0.6 : 0.85;
 
         // Update camera position
         this.camera.update(this.entityManager.player.x, this.entityManager.player.y, this.worldWidth, this.worldHeight, this.zoom);
