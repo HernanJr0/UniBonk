@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniBonk</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      
+      <!-- UI OVERLAY -->
+      <div id="ui-layer">
+        
+        <!-- Main Menu -->
+        <div id="main-menu" class="screen">
+          <h1 class="logo">Uni<span class="accent">Bonk</span></h1>
+          <button id="btn-start" class="btn primary">Start Game</button>
+          <button id="btn-shop" class="btn">Points Shop</button>
+          <div class="highscores">
+            <h2>Highscores</h2>
+            <ul id="highscore-list"></ul>
+          </div>
+        </div>
+
+        <!-- HUD (Heads Up Display) -->
+        <div id="hud" class="screen hidden">
+          <div class="top-bar">
+            <div class="stat">Score: <span id="hud-score">0</span></div>
+            <div class="stat time">Time: <span id="hud-time">00:00</span></div>
+          </div>
+          <div class="bottom-bar">
+            <div class="health-container">
+              <div id="health-bar" class="health-bar"></div>
+              <span id="health-text" class="health-text">100 / 100</span>
+            </div>
+            <div class="xp-container">
+              <div id="xp-bar" class="xp-bar"></div>
+              <span id="level-text" class="level-text">Lvl 1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Up Screen -->
+        <div id="level-up-screen" class="screen hidden overlay-dim">
+          <h2>Level Up!</h2>
+          <p>Choose an upgrade:</p>
+          <div id="upgrade-options" class="options-container">
+            <!-- Dynamically populated buttons -->
+          </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over-screen" class="screen hidden overlay-dim">
+          <h2 class="game-over-text">Game Over</h2>
+          <div class="results">
+            <p>Final Score: <span id="final-score">0</span></p>
+            <p>Points Earned: +<span id="points-earned">0</span></p>
+          </div>
+          <button id="btn-restart" class="btn primary">Play Again</button>
+          <button id="btn-menu" class="btn">Main Menu</button>
+        </div>
+
+        <!-- Shop Screen -->
+        <div id="shop-screen" class="screen hidden">
+          <h2>Points Shop</h2>
+          <div class="points-display">Available Points: <span id="shop-points">0</span></div>
+          <div class="shop-items" id="shop-items-container">
+            <!-- Dynamically populated shop items -->
+          </div>
+          <button id="btn-close-shop" class="btn">Back to Menu</button>
+        </div>
+
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
