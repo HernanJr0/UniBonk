@@ -16,12 +16,12 @@ export class EntityManager {
         this.player = player;
     }
 
-    public update(deltaTime: number) {
+    public update(deltaTime: number, cameraX: number, cameraY: number) {
         // Player
         this.player.update(deltaTime);
         // Let player shoot (we pass cameraX, cameraY as 0 for now since we don't have a camera class)
         // The player's tryShoot handles input checking.
-        this.player.tryShoot(performance.now(), this.projectiles, 0, 0);
+        this.player.tryShoot(performance.now(), this.projectiles, cameraX, cameraY);
 
         // Projectiles
         this.projectiles.forEach(p => p.update(deltaTime));
@@ -58,6 +58,7 @@ export class EntityManager {
                     if (e.isDead) {
                         // Spawn gem
                         this.gems.push(new Gem(e.x, e.y, e.xpValue));
+                        window.dispatchEvent(new CustomEvent('enemyDied', { detail: { scoreValue: 10 } }));
                         // Generate particles on enemy death
                         for (let i = 0; i < 5; i++) {
                             const vx = (Math.random() - 0.5) * 2;
@@ -93,7 +94,7 @@ export class EntityManager {
         }
     }
 
-    public spawnEnemy(rendererWidth: number, rendererHeight: number) {
+    public spawnEnemy(rendererWidth: number, rendererHeight: number, gameTime: number) {
         // Basic spawning logical outline: spawn off-screen
         const side = Math.floor(Math.random() * 4);
         let x = 0;
@@ -119,7 +120,15 @@ export class EntityManager {
                 break;
         }
 
-        // Scaling enemies by time could happen outside, or here
-        this.enemies.push(new Enemy(x, y, 50, 100, 10, 10)); // HP: 50, Speed: 100, Dmg: 10, XP: 10
+        // Scaling enemies by time
+        // The scale goes up aggressively. Example: +100% every minute for HP/Damage, +50% for Speed
+        const scale = 1 + (gameTime / 60);
+        const speedScale = 1 + (gameTime / 120);
+
+        const hp = 50 * scale;
+        const speed = 100 * speedScale;
+        const damage = 10 * scale;
+
+        this.enemies.push(new Enemy(x, y, hp, speed, damage, 10));
     }
 }

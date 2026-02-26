@@ -2,6 +2,7 @@ import { Renderer } from './Renderer';
 import { InputManager } from './InputManager';
 import { EntityManager } from './EntityManager';
 import { Player } from '../entities/Player';
+import { Camera } from './Camera';
 
 export class Game {
     private renderer: Renderer;
@@ -10,9 +11,15 @@ export class Game {
     private isRunning: boolean = false;
     private isPaused: boolean = false;
     private lastTime: number = 0;
+    private camera: Camera;
+
+    // World dimensions
+    private worldWidth: number = 3000;
+    private worldHeight: number = 3000;
 
     // Game state
-    private score: number = 0;
+    private score: number = 0; // Now based on kills
+    private kills: number = 0;
     private gameTime: number = 0; // seconds
     private pointsEarned: number = 0;
 
@@ -37,18 +44,30 @@ export class Game {
     constructor(canvas: HTMLCanvasElement) {
         this.renderer = new Renderer(canvas);
         this.input = new InputManager(canvas);
+        this.camera = new Camera(this.renderer.getWidth(), this.renderer.getHeight());
+
+        window.addEventListener('resize', () => {
+            this.camera.resize(this.renderer.getWidth(), this.renderer.getHeight());
+        });
 
         // Apply Shop Upgrades to base stats later
         // For now base stats:
         const baseHp = parseInt(localStorage.getItem('unibonk_baseHp') || '100');
         const baseSpeed = parseInt(localStorage.getItem('unibonk_baseSpeed') || '200');
 
-        const player = new Player(this.renderer.getWidth() / 2, this.renderer.getHeight() / 2, this.input);
+        const player = new Player(this.worldWidth / 2, this.worldHeight / 2, this.input);
         player.maxHp = baseHp;
         player.hp = baseHp;
         player.speed = baseSpeed;
 
         this.entityManager = new EntityManager(player);
+
+        // Listen to enemy deaths to increase score and kills
+        window.addEventListener('enemyDied', (e: Event) => {
+            const detail = (e as CustomEvent).detail;
+            this.kills += 1;
+            this.score += detail.scoreValue || 10;
+        });
 
         window.addEventListener('playerLevelUp', (e: Event) => {
             const level = (e as CustomEvent).detail;
@@ -61,6 +80,7 @@ export class Game {
 
         // Reset state for new game
         this.score = 0;
+        this.kills = 0;
         this.gameTime = 0;
         this.pointsEarned = 0;
         this.enemySpawnTimer = 0;
@@ -70,7 +90,7 @@ export class Game {
         const baseSpeed = parseInt(localStorage.getItem('unibonk_baseSpeed') || '200');
         const baseDamage = parseInt(localStorage.getItem('unibonk_baseDamage') || '20');
 
-        const player = new Player(this.renderer.getWidth() / 2, this.renderer.getHeight() / 2, this.input);
+        const player = new Player(this.worldWidth / 2, this.worldHeight / 2, this.input);
         player.maxHp = baseHp;
         player.hp = baseHp;
         player.speed = baseSpeed;
@@ -104,19 +124,23 @@ export class Game {
 
     private update(deltaTime: number) {
         this.gameTime += deltaTime;
-        this.score += deltaTime * 10; // passive score
+        // passive score removed
 
         // Spawner logic
         this.enemySpawnTimer += deltaTime;
         if (this.enemySpawnTimer >= this.enemySpawnRate) {
             this.enemySpawnTimer = 0;
-            this.entityManager.spawnEnemy(this.renderer.getWidth(), this.renderer.getHeight());
+            this.entityManager.spawnEnemy(this.worldWidth, this.worldHeight, this.gameTime);
 
             // Increase difficulty continuously
             this.enemySpawnRate = Math.max(0.2, this.enemySpawnRate * 0.99); // gets slightly faster
         }
 
-        this.entityManager.update(deltaTime);
+        this.entityManager.update(deltaTime, this.camera.x, this.camera.y);
+
+        // Update camera position
+        this.camera.update(this.entityManager.player.x, this.entityManager.player.y, this.worldWidth, this.worldHeight);
+
         this.updateHUD();
 
         if (this.entityManager.player.isDead) {
@@ -127,22 +151,87 @@ export class Game {
     private render() {
         this.renderer.clear();
 
-        // Grid background
+        // Apply camera offset
+        this.renderer.setTransform(this.camera.x, this.camera.y);
+
+        // Render game world (Background Texture)
         const ctx = this.renderer.getCtx();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-        ctx.lineWidth = 1;
+
+        // Let's create a textured floor feel with grid and some tiles
+        ctx.fillStyle = '#0f0f13';
+        ctx.fillRect(0, 0, this.worldWidth, this.worldHeight);
+
+        ctx.strokeStyle = '#1a1a24';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        for (let i = 0; i < this.renderer.getWidth(); i += 50) {
+        for (let i = 0; i <= this.worldWidth; i += 100) {
             ctx.moveTo(i, 0);
-            ctx.lineTo(i, this.renderer.getHeight());
+            ctx.lineTo(i, this.worldHeight);
         }
-        for (let j = 0; j < this.renderer.getHeight(); j += 50) {
+        for (let j = 0; j <= this.worldHeight; j += 100) {
             ctx.moveTo(0, j);
-            ctx.lineTo(this.renderer.getWidth(), j);
+            ctx.lineTo(this.worldWidth, j);
         }
         ctx.stroke();
 
+        // World Bounds
+        ctx.strokeStyle = '#ff3366';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(0, 0, this.worldWidth, this.worldHeight);
+
         this.entityManager.render(this.renderer);
+
+        // Reset transform for UI drawing and minimap
+        this.renderer.resetTransform();
+
+        this.renderMinimap();
+    }
+
+    private renderMinimap() {
+        const ctx = this.renderer.getCtx();
+        const mapSize = 150;
+        const padding = 20;
+        const mapX = this.renderer.getWidth() - mapSize - padding;
+        const mapY = padding; // top right
+
+        // Minimap background
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.strokeStyle = 'rgba(0, 255, 204, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(mapX + mapSize / 2, mapY + mapSize / 2, mapSize / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Save Context for clipping
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(mapX + mapSize / 2, mapY + mapSize / 2, mapSize / 2, 0, Math.PI * 2);
+        ctx.clip();
+
+        const scale = mapSize / this.worldWidth;
+
+        // Draw Player
+        const pX = mapX + this.entityManager.player.x * scale;
+        const pY = mapY + this.entityManager.player.y * scale;
+
+        this.renderer.drawCircle(pX, pY, 3, '#00ffcc');
+
+        // Draw Enemies
+        for (let e of this.entityManager.enemies) {
+            const eX = mapX + e.x * scale;
+            const eY = mapY + e.y * scale;
+            this.renderer.drawCircle(eX, eY, 2, '#ff3366');
+        }
+
+        // Draw Gems
+        for (let g of this.entityManager.gems) {
+            const gX = mapX + g.x * scale;
+            const gY = mapY + g.y * scale;
+            this.renderer.drawCircle(gX, gY, 1.5, '#ffff00');
+        }
+
+        ctx.restore();
     }
 
     private updateHUD() {
@@ -158,6 +247,19 @@ export class Game {
 
         this.levelText.innerText = `Lvl ${player.level}`;
         this.xpBar.style.width = `${(player.xp / player.xpToNextLevel) * 100}%`;
+    }
+
+    public togglePause() {
+        if (!this.isRunning || this.entityManager.player.isDead) return;
+
+        // Don't unpause if level up screen is active
+        if (this.isPaused && !document.getElementById('level-up-screen')!.classList.contains('hidden')) return;
+
+        this.isPaused = !this.isPaused;
+        if (!this.isPaused) {
+            this.lastTime = performance.now(); // catch up delta time
+        }
+        window.dispatchEvent(new CustomEvent('gamePaused', { detail: this.isPaused }));
     }
 
     private handleLevelUp(_level: number) {
@@ -203,10 +305,17 @@ export class Game {
         this.hud.classList.add('hidden');
         this.gameOverScreen.classList.remove('hidden');
 
+        // Update Round Stats
         this.finalScoreDisplay.innerText = Math.floor(this.score).toString();
 
-        // Calculate points (e.g., 1 point per 100 score + 10 points per level)
-        this.pointsEarned = Math.floor(this.score / 100) + (this.entityManager.player.level * 10);
+        const minutes = Math.floor(this.gameTime / 60);
+        const seconds = Math.floor(this.gameTime % 60);
+        document.getElementById('stats-time')!.innerText = `${minutes}m ${seconds}s`;
+        document.getElementById('stats-kills')!.innerText = this.kills.toString();
+        document.getElementById('stats-level')!.innerText = this.entityManager.player.level.toString();
+
+        // Calculate points (e.g., 1 point per 100 score + 5 per level + 1 per kill)
+        this.pointsEarned = Math.floor(this.score / 100) + (this.entityManager.player.level * 5) + this.kills;
         this.pointsEarnedDisplay.innerText = this.pointsEarned.toString();
 
         // Save points

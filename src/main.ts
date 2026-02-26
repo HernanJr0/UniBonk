@@ -22,8 +22,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const highscoreList = document.getElementById('highscore-list');
   const shopItemsContainer = document.getElementById('shop-items-container');
 
+  const pauseScreen = document.getElementById('pause-screen');
+  const btnResume = document.getElementById('btn-resume');
+  const btnRestartPause = document.getElementById('btn-restart-pause');
+  const btnMenuPause = document.getElementById('btn-menu-pause');
+
   const showScreen = (screen: HTMLElement | null) => {
-    [mainMenu, gameOverScreen, shopScreen, hud].forEach(s => s?.classList.add('hidden'));
+    [mainMenu, gameOverScreen, shopScreen, hud, pauseScreen].forEach(s => s?.classList.add('hidden'));
     screen?.classList.remove('hidden');
   };
 
@@ -48,6 +53,37 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   btnCloseShop?.addEventListener('click', () => {
+    updateMenuData();
+    showScreen(mainMenu);
+  });
+
+  // Pause Logic
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') {
+      game.togglePause();
+    }
+  });
+
+  window.addEventListener('gamePaused', (e: any) => {
+    if (e.detail) {
+      pauseScreen?.classList.remove('hidden');
+    } else {
+      pauseScreen?.classList.add('hidden');
+    }
+  });
+
+  btnResume?.addEventListener('click', () => {
+    game.togglePause();
+  });
+
+  btnRestartPause?.addEventListener('click', () => {
+    pauseScreen?.classList.add('hidden');
+    game.start();
+  });
+
+  btnMenuPause?.addEventListener('click', () => {
+    pauseScreen?.classList.add('hidden');
+    game.stop();
     updateMenuData();
     showScreen(mainMenu);
   });

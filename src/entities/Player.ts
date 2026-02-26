@@ -48,7 +48,6 @@ export class Player extends Entity {
     }
 
     public tryShoot(time: number, projectiles: Projectile[], cameraX: number, cameraY: number) {
-        if (!this.input.isMouseDown()) return;
 
         // Convert time to seconds
         const timeInSeconds = time / 1000;

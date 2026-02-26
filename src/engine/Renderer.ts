@@ -39,6 +39,15 @@ export class Renderer {
         this.ctx.clearRect(0, 0, this.width, this.height);
     }
 
+    // Camera offset support
+    public setTransform(x: number, y: number) {
+        this.ctx.setTransform(1, 0, 0, 1, -x, -y);
+    }
+
+    public resetTransform() {
+        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
     public drawRect(x: number, y: number, width: number, height: number, color: string) {
         this.ctx.fillStyle = color;
         this.ctx.fillRect(x, y, width, height);
