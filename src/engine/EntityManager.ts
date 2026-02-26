@@ -121,9 +121,9 @@ export class EntityManager {
         }
 
         // Scaling enemies by time
-        // The scale goes up aggressively. Example: +100% every minute for HP/Damage, +50% for Speed
-        const scale = 1 + (gameTime / 60);
-        const speedScale = 1 + (gameTime / 120);
+        // Eased difficulty: HP/Damage doubles every 2 mins, Speed doubles every 4 mins
+        const scale = 1 + (gameTime / 120);
+        const speedScale = 1 + (gameTime / 240);
 
         const hp = 50 * scale;
         const speed = 100 * speedScale;

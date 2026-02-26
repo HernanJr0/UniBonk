@@ -137,15 +137,15 @@ export class Game {
         if (this.enemySpawnTimer >= this.enemySpawnRate) {
             this.enemySpawnTimer = 0;
             this.entityManager.spawnEnemy(this.worldWidth, this.worldHeight, this.gameTime);
-
-            // Increase difficulty continuously
-            this.enemySpawnRate = Math.max(0.2, this.enemySpawnRate * 0.99); // gets slightly faster
         }
 
         this.entityManager.update(deltaTime, this.camera.x, this.camera.y, this.worldWidth, this.worldHeight);
 
+        // Increase difficulty continuously by time (capped)
+        // Every 30 seconds, spawn rate decreases by about 10%
+        this.enemySpawnRate = Math.max(0.3, 2.0 * Math.pow(0.9, this.gameTime / 30));
         // Update zoom based on device
-        this.zoom = this.input.isUsingTouch() ? 0.6 : 0.85;
+        this.zoom = this.input.isUsingTouch() ? 0.75 : 1.0;
 
         // Update camera position
         this.camera.update(this.entityManager.player.x, this.entityManager.player.y, this.worldWidth, this.worldHeight, this.zoom);
