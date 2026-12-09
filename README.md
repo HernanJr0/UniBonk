@@ -2,6 +2,8 @@
 
 An endless roguelike shooter built with TypeScript and rendered on a 2D HTML Canvas. No frameworks — pure vanilla TS.
 
+**[Play online](https://uni-bonk.vercel.app)** — works on desktop and mobile.
+
 ## Gameplay
 
 Survive waves of enemies for as long as possible on a 3000×3000 world map. Enemies scale in difficulty over time, getting stronger every 2 minutes and faster every 4 minutes. Defeat enemies to collect XP gems, level up, and choose upgrades that stack into powerful builds.
